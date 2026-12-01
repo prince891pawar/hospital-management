@@ -9,6 +9,7 @@ export function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+
 export function parsePagination(query) {
   const page = Number.parseInt(query.page || '1', 10)
   const limit = Number.parseInt(query.limit || '10', 10)

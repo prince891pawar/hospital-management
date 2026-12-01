@@ -16,6 +16,7 @@ export const managementDoctors = [
   { id: 'DR-014', name: 'Robert Kim', initials: 'RK', tone: 'green', specialty: 'Orthopedics', experience: '11 years experience', availability: 'On leave today', appointments: 0, status: 'On leave' },
   { id: 'DR-013', name: 'Elena Fischer', initials: 'EF', tone: 'rose', specialty: 'Family medicine', experience: '6 years experience', availability: 'Available today', appointments: 3, status: 'Available' },
 ]
+
 const formatDate = (date) => new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).format(date)
 const today = new Date()
 const tomorrow = new Date(today)
@@ -50,4 +51,4 @@ export const managementInvoices = [
   { id: 'INV-2026-146', patient: 'Lana Steiner', date: 'Oct 23, 2026', amount: '$320.00', status: 'Paid' },
   { id: 'INV-2026-145', patient: 'Demi Wilkinson', date: 'Oct 22, 2026', amount: '$125.00', status: 'Overdue' },
   { id: 'INV-2026-144', patient: 'Candice Wu', date: 'Oct 21, 2026', amount: '$410.00', status: 'Paid' },
-]
+] 

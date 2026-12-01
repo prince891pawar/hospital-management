@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarPlus, Clock3 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import AppointmentStatusBadge from '../../components/appointments/AppointmentStatusBadge.jsx'
 import Button from '../../components/common/Button.jsx'
 import Card from '../../components/common/Card.jsx'
@@ -10,12 +11,36 @@ import DropdownMenu from '../../components/ui/DropdownMenu.jsx'
 import StatCard from '../../components/ui/StatCard.jsx'
 import QuickActions from '../../components/dashboard/QuickActions.jsx'
 import TrendChart from '../../components/dashboard/TrendChart.jsx'
-import { appointmentRows, appointmentTrend, chartLabels, dashboardStats, patientRows, revenueTrend } from '../../data/dashboardData.js'
+import { appointmentTrend, chartLabels, patientRows, revenueTrend } from '../../data/dashboardData.js'
+import { fetchAppointmentStats, fetchAppointments } from '../../store/slices/appointmentSlice.js'
 
 const dashboardDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date())
 
 export default function Dashboard() {
   const [appointmentModalOpen, setAppointmentModalOpen] = useState(false)
+  const dispatch = useDispatch()
+  const { stats, appointments } = useSelector((state) => state.appointments)
+
+  useEffect(() => {
+    dispatch(fetchAppointmentStats())
+    dispatch(fetchAppointments({ date: new Date().toISOString().slice(0, 10), page: 1, limit: 10 }))
+  }, [dispatch])
+
+  const dashboardStats = [
+    { label: "Today's appointments", value: String(stats?.today ?? 0), change: 'Live', note: 'current clinic date', icon: 'appointments', tone: 'blue' },
+    { label: 'Pending appointments', value: String(stats?.scheduled ?? 0), change: 'Live', note: 'awaiting confirmation', icon: 'appointments', tone: 'amber' },
+    { label: 'Confirmed appointments', value: String(stats?.confirmed ?? 0), change: 'Live', note: 'confirmed visits', icon: 'doctors', tone: 'teal' },
+    { label: 'Completed appointments', value: String(stats?.completed ?? 0), change: 'Live', note: 'finished visits', icon: 'revenue', tone: 'green' },
+  ]
+  const appointmentRows = appointments.map((appointment) => ({
+    id: appointment._id,
+    patient: `${appointment.patient?.firstName || ''} ${appointment.patient?.lastName || ''}`.trim(),
+    doctor: `${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim(),
+    specialty: appointment.doctor?.specialty,
+    time: `${appointment.startTime} - ${appointment.endTime}`,
+    type: appointment.appointmentType,
+    status: appointment.status,
+  }))
 
   const appointmentColumns = [
     { key: 'patient', label: 'Patient', render: (row) => <div className="person-cell"><span className={`mf-avatar avatar-${row.patientTone}`}>{row.initials}</span><span><strong>{row.patient}</strong><small>{row.id.toUpperCase()}</small></span></div> },

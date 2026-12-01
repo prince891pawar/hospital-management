@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom'
 import AuthLayout from '../components/auth/AuthLayout.jsx'
 import AppLayout from '../layouts/AppLayout.jsx'
 import Appointments from '../pages/appointments/Appointments.jsx'
+import AppointmentDetails from '../pages/appointments/AppointmentDetails.jsx'
+import NewAppointment from '../pages/appointments/NewAppointment.jsx'
 import Login from '../pages/auth/Login.jsx'
 import Register from '../pages/auth/Register.jsx'
 import Billing from '../pages/billing/Billing.jsx'
@@ -15,6 +17,7 @@ import PatientDetails from '../pages/patients/PatientDetails.jsx'
 import Patients from '../pages/patients/Patients.jsx'
 import ProfilePage from '../pages/ProfilePage.jsx'
 import Prescriptions from '../pages/prescriptions/Prescriptions.jsx'
+import MedicalRecords from '../pages/medical-records/MedicalRecords.jsx'
 import Reports from '../pages/reports/Reports.jsx'
 import Settings from '../pages/settings/Settings.jsx'
 import Unauthorized from '../pages/Unauthorized.jsx'
@@ -43,7 +46,14 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RoleRoute allowedRoles={['admin', 'doctor', 'receptionist']} />}>
             <Route path="/patients" element={<Patients />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={allRoles} />}>
             <Route path="/appointments" element={<Appointments />} />
+            <Route path="/appointments/new" element={<NewAppointment />} />
+            <Route path="/appointments/:id" element={<AppointmentDetails />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={['admin', 'doctor', 'receptionist', 'patient']} />}>
+            <Route path="/medical-records" element={<MedicalRecords />} />
           </Route>
           <Route element={<RoleRoute allowedRoles={['admin']} />}>
             <Route path="/doctors" element={<Doctors />} />

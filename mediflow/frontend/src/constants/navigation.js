@@ -15,6 +15,7 @@ export const navigationItems = [
   { label: 'Patients', path: '/patients', icon: UsersRound },
   { label: 'Doctors', path: '/doctors', icon: UserRoundCog },
   { label: 'Appointments', path: '/appointments', icon: CalendarDays },
+  { label: 'Medical Records', path: '/medical-records', icon: ClipboardPlus },
   { label: 'Prescriptions', path: '/prescriptions', icon: ClipboardPlus },
   { label: 'Billing', path: '/billing', icon: CreditCard },
   { label: 'Reports', path: '/reports', icon: FileBarChart },
@@ -26,13 +27,13 @@ const patientNavigationItems = [
   { label: 'My Appointments', path: '/my-appointments', icon: CalendarDays },
   { label: 'My Prescriptions', path: '/my-prescriptions', icon: ClipboardPlus },
   { label: 'My Profile', path: '/profile', icon: CircleUserRound },
-  navigationItems[7],
+  navigationItems[8],
 ]
 
 const rolePaths = {
   admin: navigationItems.map(({ path }) => path),
-  doctor: ['/dashboard', '/patients', '/appointments', '/prescriptions', '/reports', '/settings'],
-  receptionist: ['/dashboard', '/patients', '/appointments', '/billing', '/settings'],
+  doctor: ['/dashboard', '/patients', '/appointments', '/medical-records', '/prescriptions', '/reports', '/settings'],
+  receptionist: ['/dashboard', '/patients', '/appointments', '/medical-records', '/billing', '/settings'],
 }
 
 export function getNavigationForRole(role) {

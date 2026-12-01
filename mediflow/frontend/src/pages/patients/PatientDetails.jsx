@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, ClipboardPlus, MapPin, Phone, UserRound } from 'lucide-react'
@@ -10,6 +11,7 @@ import LoadingState from '../../components/common/LoadingState.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import Badge from '../../components/common/Badge.jsx'
 import { clearSelectedPatient, fetchPatient } from '../../store/slices/patientSlice.js'
+import { fetchPatientHistory, fetchPatientVitals } from '../../store/slices/emrSlice.js'
 
 function calculateAge(dateOfBirth) {
   if (!dateOfBirth) return 'Not provided'
@@ -24,12 +26,17 @@ function InfoItem({ label, children }) {
   return <div className="detail-info-item"><span>{label}</span><strong>{children || 'Not provided'}</strong></div>
 }
 
-export default function PatientDetails({ patientId }) {
+export default function PatientDetails() {
+  const { id: patientId } = useParams()
   const dispatch = useDispatch()
   const { selectedPatient: patient, isLoading, error } = useSelector((state) => state.patients)
+  const history = useSelector((state) => state.emr.history)
+  const vitals = useSelector((state) => state.emr.vitals)
 
   useEffect(() => {
     dispatch(fetchPatient(patientId))
+    dispatch(fetchPatientHistory(patientId))
+    dispatch(fetchPatientVitals({ patientId, params: { page: 1, limit: 20 } }))
     return () => dispatch(clearSelectedPatient())
   }, [dispatch, patientId])
 
@@ -49,8 +56,8 @@ export default function PatientDetails({ patientId }) {
         <Card className="detail-card"><div className="detail-card-heading"><span className="detail-heading-icon detail-icon-blue"><Phone size={17} /></span><div><h2>Contact information</h2><p>Ways to reach this patient</p></div></div><div className="detail-info-grid"><InfoItem label="Email">{patient.email}</InfoItem><InfoItem label="Phone">{patient.phone}</InfoItem><InfoItem label="Address"><span className="detail-address"><MapPin size={13} />{address || 'Not provided'}</span></InfoItem></div></Card>
         <Card className="detail-card"><div className="detail-card-heading"><span className="detail-heading-icon detail-icon-amber"><Phone size={17} /></span><div><h2>Emergency contact</h2><p>Contact information for urgent situations</p></div></div><div className="detail-info-grid"><InfoItem label="Name">{patient.emergencyContact?.name}</InfoItem><InfoItem label="Relationship">{patient.emergencyContact?.relationship}</InfoItem><InfoItem label="Phone">{patient.emergencyContact?.phone}</InfoItem></div></Card>
         <Card className="detail-card"><div className="detail-card-heading"><span className="detail-heading-icon detail-icon-rose"><ClipboardPlus size={17} /></span><div><h2>Medical information</h2><p>Clinical notes and sensitivities</p></div></div><div className="detail-list-group"><div><h3>Medical history</h3>{patient.medicalHistory?.length ? <ul>{patient.medicalHistory.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul> : <p>No medical history recorded.</p>}</div><div><h3>Allergies</h3>{patient.allergies?.length ? <ul>{patient.allergies.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul> : <p>No known allergies recorded.</p>}</div></div></Card>
-        <Card className="detail-card detail-placeholder-card"><div className="detail-card-heading"><span className="detail-heading-icon"><CalendarDays size={17} /></span><div><h2>Recent appointments</h2><p>Appointment records will appear here when connected.</p></div></div><EmptyState icon={CalendarDays} title="No appointment data" description="Appointments will be available in a later module." /></Card>
-        <Card className="detail-card detail-placeholder-card"><div className="detail-card-heading"><span className="detail-heading-icon detail-icon-blue"><ClipboardPlus size={17} /></span><div><h2>Recent prescriptions</h2><p>Prescription records will appear here when connected.</p></div></div><EmptyState icon={ClipboardPlus} title="No prescription data" description="Prescriptions will be available in a later module." /></Card>
+        <Card className="detail-card detail-placeholder-card"><div className="detail-card-heading"><span className="detail-heading-icon"><CalendarDays size={17} /></span><div><h2>Medical history</h2><p>Chronological clinical records</p></div></div>{history?.records?.length ? <div className="detail-list-group">{history.records.slice(0, 5).map((record) => <div key={record._id}><h3>{record.recordType} - {new Date(record.createdAt).toLocaleDateString()}</h3><p>{record.diagnosis || record.chiefComplaint || 'No diagnosis recorded'}</p>{record.followUpDate && <small>Follow-up: {new Date(record.followUpDate).toLocaleDateString()}</small>}</div>)}</div> : <EmptyState icon={CalendarDays} title="No medical history" description="No clinical records are on file." />}</Card>
+        <Card className="detail-card detail-placeholder-card"><div className="detail-card-heading"><span className="detail-heading-icon detail-icon-blue"><ClipboardPlus size={17} /></span><div><h2>Prescriptions and vitals</h2><p>Issued treatments and historical readings</p></div></div>{history?.prescriptions?.length || vitals?.length ? <div className="detail-list-group">{history?.prescriptions?.slice(0, 3).map((prescription) => <div key={prescription._id}><h3>{prescription.prescriptionNumber}</h3><p>{prescription.diagnosis}</p></div>)}{vitals?.slice(0, 3).map((reading) => <div key={reading._id}><h3>{new Date(reading.recordedAt).toLocaleDateString()}</h3><p>{reading.bloodPressureSystolic ? `BP ${reading.bloodPressureSystolic}/${reading.bloodPressureDiastolic} ` : ''}{reading.heartRate ? `HR ${reading.heartRate}` : ''}</p></div>)}</div> : <EmptyState icon={ClipboardPlus} title="No prescription or vitals data" description="Issued prescriptions and vitals will appear here." />}</Card>
       </div>
       <Button variant="secondary" to="/patients" icon={ArrowLeft}>Back to patients</Button>
     </div>
